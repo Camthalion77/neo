@@ -1,0 +1,23 @@
+name: neo
+services:
+  neo:
+    image: ghcr.io/camthalion77/neo-zimaos:2.0.2
+    container_name: neo
+    restart: unless-stopped
+    shm_size: "512m"
+    ports:
+      - "${NEO_PORT:-8095}:5800"
+    environment:
+      TZ: Europe/Athens
+      USER_ID: "${NEO_UID:-1000}"
+      GROUP_ID: "${NEO_GID:-1000}"
+      LANG: el_GR.UTF-8
+      DISPLAY_WIDTH: "1920"
+      DISPLAY_HEIGHT: "1080"
+      KEEP_APP_RUNNING: "1"
+      SECURE_CONNECTION: "1"
+      WEB_AUTHENTICATION: "1"
+      WEB_AUTHENTICATION_USERNAME: "${NEO_USERNAME:-giorgos}"
+      WEB_AUTHENTICATION_PASSWORD: "${NEO_PASSWORD:?Set a strong NEO_PASSWORD in .env}"
+    volumes:
+      - "${NEO_STORAGE:-/DATA/AppData/neo/config}:/config"

@@ -1,0 +1,64 @@
+name: NEO ZimaOS
+on:
+  push:
+    branches:
+      - zimaos
+    paths:
+      - "zimaos/**"
+      - ".github/workflows/zimaos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container
+        run: docker build --platform linux/amd64 -t ghcr.io/camthalion77/neo-zimaos:2.0.2 zimaos
+      - name: Test NEO startup, web UI and persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name neo-smoke \
+            -p 127.0.0.1:8095:5800 --shm-size=512m \
+            -e SECURE_CONNECTION=0 -e WEB_AUTHENTICATION=0 \
+            -e KEEP_APP_RUNNING=0 \
+            ghcr.io/camthalion77/neo-zimaos:2.0.2
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 3 http://127.0.0.1:8095/ >/dev/null &&
+               docker exec neo-smoke test -s '/config/Documents/NEO Library/library.json' &&
+               docker exec neo-smoke pgrep -x neo >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs neo-smoke
+            exit 1
+          fi
+          sleep 5
+          docker exec neo-smoke pgrep -x neo
+          docker exec neo-smoke test -s '/config/Documents/NEO Library/library.json'
+          curl -fsS --max-time 5 http://127.0.0.1:8095/ >/dev/null
+      - name: Container logs
+        if: always()
+        run: docker logs neo-smoke || true
+      - name: Remove smoke-test container
+        if: always()
+        run: docker rm -f neo-smoke || true
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Publish tested image
+        run: |
+          docker push ghcr.io/camthalion77/neo-zimaos:2.0.2
+          docker tag ghcr.io/camthalion77/neo-zimaos:2.0.2 ghcr.io/camthalion77/neo-zimaos:latest
+          docker push ghcr.io/camthalion77/neo-zimaos:latest
