@@ -1,7 +1,7 @@
 name: neo
 services:
   neo:
-    image: ghcr.io/camthalion77/neo-zimaos:2.0.2
+    image: ghcr.io/camthalion77/neo:zimaos-2.0.2
     container_name: neo
     restart: unless-stopped
     shm_size: "512m"
