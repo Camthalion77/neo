@@ -5,6 +5,8 @@
   const id = sessionStorage.getItem('neo-web-client') || Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
   sessionStorage.setItem('neo-web-client', id);
   let blocked = false;
+  const pendingWrites = new Set();
+  const writeMethods = /^(write|create|duplicate|delete|setCover|removeCover|snapshotWrite|snapshotRemove|snapshotTrash)/;
   function connectionError(message) {
     let panel = document.getElementById('neo-web-error');
     if (!panel) {
@@ -16,6 +18,9 @@
     panel.textContent = message;
   }
   async function rpc(method, ...args) {
+    const token = {};
+    if (writeMethods.test(method)) pendingWrites.add(token);
+    try {
     const reply = await fetch('/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-NEO-Client': id }, body: JSON.stringify({ method, args }), keepalive: false });
     const payload = await reply.json();
     if (!reply.ok) {
@@ -27,7 +32,17 @@
       throw new Error(payload.error || 'NEO server unavailable');
     }
     return payload.result;
+    } catch (error) {
+      if (writeMethods.test(method) && !blocked) connectionError(config.i18n.locale === 'el' ? 'Η αποθήκευση απέτυχε. Μην κλείσεις τη σελίδα μέχρι να επανέλθει η σύνδεση.' : 'Saving failed. Keep this page open until the connection returns.');
+      throw error;
+    } finally { pendingWrites.delete(token); }
   }
+  window.addEventListener('beforeunload', event => {
+    // Let the browser warn if a write was still in flight or a changed
+    // chapter had not yet reached the renderer's debounce timer.
+    const dirty = typeof book !== 'undefined' && book && typeof chapterHTML !== 'undefined' && Object.keys(chapterHTML).some(ch => chapterHTML[ch] !== savedHTML[ch] || writing[ch]);
+    if (dirty || pendingWrites.size) { event.preventDefault(); event.returnValue = ''; }
+  });
   setInterval(() => { if (!blocked) rpc('heartbeat').catch(error => connectionError(error.message)); }, 15000);
   const mapping = ['readLibrary','writeLibrary','libraryPath','listBooks','createBook','duplicateBook','readBookMeta','writeBookMeta','chapterStamps','readChapter','writeChapter','deleteChapter','readAux','writeAux','snapshotList','snapshotRead','snapshotWrite','snapshotRemove','snapshotTrash','readJSON','writeJSON','readCover','removeCover','logError'];
   const neo = Object.fromEntries(mapping.map(method => [method, (...args) => rpc(method, ...args)]));

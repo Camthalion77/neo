@@ -22,6 +22,8 @@ const { createServer } = require('./server.cjs');
     await page.locator('#fr-done').click();
     await page.locator('.new-book').first().click();
     await page.locator('#editor-view:not([hidden])').waitFor();
+    await page.locator('#tp-title').fill('Δοκιμαστικό βιβλίο');
+    await page.locator('#tp-title').press('Enter');
     await page.locator('.chapter-body').first().fill('Το πρώτο δοκιμαστικό κείμενο.');
     await page.waitForTimeout(1700);
     await page.locator('#back-to-shelf').click();
