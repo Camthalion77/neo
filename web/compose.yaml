@@ -1,0 +1,26 @@
+name: neo-web
+services:
+  neo-web:
+    image: neo-web:2.0.2-alpha
+    pull_policy: never
+    container_name: neo-web
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    environment:
+      TZ: Europe/Athens
+      NEO_LANGUAGE: el
+      NEO_USERNAME: camthalion
+      NEO_PASSWORD: "CHANGE_ME_AT_LEAST_12_CHARACTERS"
+    volumes:
+      - /DATA/AppData/neo-web:/data
+x-casaos:
+  main: neo-web
+  title:
+    en_us: NEO Web
+    el_gr: NEO Web
+  icon: https://raw.githubusercontent.com/Camthalion77/neo/main/build/icon.png
+  category: Productivity
+  index: /
+  port_map: "8096"
+  scheme: https

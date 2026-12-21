@@ -1,0 +1,29 @@
+#dragstrip { display: none; }
+#neo-web-menu { position: fixed; top: 0; left: 0; right: 0; z-index: 490; height: 34px; display: flex; align-items: center; gap: 5px; background: var(--bg, #222); color: var(--muted, #b6b1a6); border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding: 0 10px; font-size: 13px; }
+#neo-web-menu img { width: 23px; height: 23px; object-fit: contain; margin-right: 7px; }
+#neo-web-menu details { position: relative; }
+#neo-web-menu summary, #neo-web-menu button { cursor: pointer; list-style: none; background: none; border: 0; color: inherit; padding: 6px 9px; font: inherit; border-radius: 4px; white-space: nowrap; }
+#neo-web-menu summary::-webkit-details-marker { display: none; }
+#neo-web-menu summary:hover, #neo-web-menu button:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: var(--accent); }
+.neo-web-menu-items { position: absolute; top: 30px; left: 0; min-width: 200px; max-height: 75vh; overflow-y: auto; background: var(--pane, #242424); border: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding: 5px; box-shadow: 0 8px 26px #0005; border-radius: 6px; }
+#neo-web-menu .neo-web-menu-items button { display: block; width: 100%; text-align: left; }
+.neo-web-full { margin-left: auto; }
+.neo-web-pane-button { display: none; }
+#editor-view #paper-scroll { top: 34px; }
+#nav-pane, #side-pane { top: 34px; }
+#neo-web-error { position: fixed; bottom: 52px; left: 12px; right: 12px; background: #422321; color: #fff3e8; border: 1px solid #aa6858; padding: 14px; z-index: 9999; border-radius: 7px; white-space: pre-wrap; }
+@media (max-width: 720px) {
+  #neo-web-menu { gap: 0; padding: 0 4px; height: 38px; }
+  #neo-web-menu img, .neo-web-full { display: none; }
+  #neo-web-menu summary, #neo-web-menu button { padding: 7px 5px; font-size: 11px; }
+  .neo-web-pane-button { display: inline-block; }
+  #bookshelf-view { padding: 55px 16px 70px; }
+  #shelf-header { flex-wrap: wrap; row-gap: 12px; }
+  .shelf-header-right { gap: 9px; flex-wrap: wrap; }
+  #editor-view #paper-scroll { top: 38px; width: 100%; bottom: 57px; }
+  #nav-pane, #side-pane { top: 38px; bottom: 57px; }
+  #bottombar { height: 57px; gap: 4px; flex-wrap: wrap; padding: 3px 6px; opacity: 1; }
+  #bottombar #counters { flex-basis: 100%; justify-content: center; }
+  #editor-view.nav-pinned #paper-scroll, #editor-view.side-pinned #paper-scroll { left: 50%; }
+  .neo-web-menu-items { position: fixed; top: 38px; left: 5px; right: 5px; min-width: 0; }
+}

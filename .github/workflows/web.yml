@@ -1,0 +1,39 @@
+name: NEO Web
+on:
+  push:
+    branches: [web]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --omit=dev --ignore-scripts
+      - run: node --test web/test.cjs
+      - run: npm install --no-save --ignore-scripts --omit=dev playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node web/browser-test.cjs
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f web/Dockerfile -t neo-web:2.0.2-alpha .
+      - name: Test HTTPS container
+        run: |
+          docker run -d --name neo-web-test -p 127.0.0.1:8096:8096 -e NEO_PASSWORD=ci-only-test-password neo-web:2.0.2-alpha
+          for i in $(seq 1 30); do
+            if curl -fkSs -u camthalion:ci-only-test-password https://127.0.0.1:8096/ | grep -q 'NEO Web'; then exit 0; fi
+            sleep 2
+          done
+          docker logs neo-web-test
+          exit 1
+      - if: always()
+        run: docker logs neo-web-test || true
